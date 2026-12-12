@@ -1,0 +1,146 @@
+{
+  "name": "Example Institute - Weekly Timetable",
+  "seed": 1,
+  "days": [
+    {
+      "id": "Mon"
+    },
+    {
+      "id": "Tue"
+    },
+    {
+      "id": "Wed"
+    },
+    {
+      "id": "Thu"
+    },
+    {
+      "id": "Fri"
+    }
+  ],
+  "periods": [
+    {
+      "id": "P1",
+      "start": "09:00",
+      "end": "10:00"
+    },
+    {
+      "id": "P2",
+      "start": "10:10",
+      "end": "11:10"
+    },
+    {
+      "id": "P3",
+      "start": "11:20",
+      "end": "12:20"
+    },
+    {
+      "id": "P4",
+      "start": "13:30",
+      "end": "14:30"
+    },
+    {
+      "id": "P5",
+      "start": "14:40",
+      "end": "15:40"
+    }
+  ],
+  "breaks": [
+    {
+      "after": "P3",
+      "label": "LUNCH 12:20 - 13:30"
+    }
+  ],
+  "rules": {
+    "max_classes_per_teacher_per_day": 4,
+    "max_working_hours_per_day": 8,
+    "max_rooms": 4,
+    "non_consecutive_period_pairs": [
+      [
+        "P3",
+        "P4"
+      ]
+    ],
+    "pending_teachers": []
+  },
+  "subjects": {
+    "Maths": {
+      "abbr": "Mat",
+      "color": "ADD8E6"
+    },
+    "Science": {
+      "abbr": "Sci",
+      "color": "90EE90"
+    },
+    "English": {
+      "abbr": "Eng",
+      "color": "FFFACD"
+    }
+  },
+  "teachers": {
+    "M1": "Maths",
+    "M2": "Maths",
+    "S1": "Science",
+    "S2": "Science",
+    "E1": "English",
+    "E2": "English"
+  },
+  "groups": [
+    {
+      "name": "JR",
+      "title": "Junior",
+      "color": "1A5276",
+      "classes_per_day": 2,
+      "days_per_week": 5
+    },
+    {
+      "name": "SR",
+      "title": "Senior",
+      "color": "145A32",
+      "classes_per_day": 3,
+      "days_per_week": 4
+    }
+  ],
+  "batches": [
+    {
+      "id": "JR-A",
+      "group": "JR",
+      "start": "P1",
+      "teachers": [
+        "M1",
+        "S1",
+        "E1"
+      ]
+    },
+    {
+      "id": "JR-B",
+      "group": "JR",
+      "start": "P1",
+      "teachers": [
+        "M2",
+        "S2",
+        "E2"
+      ]
+    },
+    {
+      "id": "SR-A",
+      "group": "SR",
+      "start": "P1",
+      "teachers": [
+        "M1",
+        "S2",
+        "E1"
+      ]
+    },
+    {
+      "id": "SR-B",
+      "group": "SR",
+      "start": "P1",
+      "teachers": [
+        "M2",
+        "S1",
+        "E2"
+      ]
+    }
+  ]
+}

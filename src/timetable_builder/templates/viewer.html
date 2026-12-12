@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITLE__</title>
+<style>
+  :root { --navy:#1F3864; --blue:#2E75B6; --line:#d0d5df; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:#f4f6f9; color:#222; font-size:13px; }
+  header { background:var(--navy); color:#fff; padding:12px 20px; position:sticky; top:0; z-index:10; }
+  header h1 { font-size:15px; }
+  .bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:8px 20px; background:#fff; border-bottom:1px solid #dde; }
+  .bar label { font-weight:600; font-size:12px; }
+  select, button { padding:4px 8px; border:1px solid #bbb; border-radius:4px; font-size:12px; background:#fff; }
+  button { cursor:pointer; font-weight:600; background:#e3e6ee; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; padding:8px 20px; font-size:11px; align-items:center; }
+  .sw { display:inline-block; width:14px; height:14px; border:1px solid #ccc; border-radius:3px; vertical-align:middle; margin-right:4px; }
+  .tabs { display:flex; gap:5px; flex-wrap:wrap; padding:10px 20px 0; }
+  .tab { padding:7px 16px; border-radius:6px 6px 0 0; cursor:pointer; font-weight:600; font-size:12px; background:#dde3ee; }
+  .tab.active { background:var(--navy); color:#fff; }
+  .view { display:none; padding:0 20px 30px; }
+  .view.active { display:block; }
+  .scroll { overflow-x:auto; margin-top:10px; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  table { border-collapse:collapse; min-width:100%; background:#fff; }
+  th, td { border:1px solid var(--line); padding:5px 6px; text-align:center; white-space:nowrap; }
+  th.group { color:#fff; font-size:11px; }
+  th.batch { color:#fff; font-size:10px; }
+  td.period { background:#D9E1F2; font-weight:700; }
+  td.time { background:#D9E1F2; font-size:10px; text-align:left; }
+  td.skip { background:#eee; color:#bbb; }
+  td.blank { background:#FFF8F0; }
+  td.na { background:#fafafa; }
+  td.brk { background:#FFF3E0; font-style:italic; font-size:10px; color:#7B3F00; }
+  td.count { background:#2C3E50; color:#fff; font-weight:700; }
+  .code { font-weight:700; display:block; }
+  .abbr { font-size:9px; opacity:.7; display:block; }
+  .hit { outline:2px solid #e74c3c; outline-offset:-2px; }
+  .dim { opacity:.2; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding-top:14px; }
+  @media (max-width:900px) { .grid2 { grid-template-columns:1fr; } }
+  .card { background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.07); overflow:auto; }
+  .card h3 { background:var(--navy); color:#fff; padding:9px 14px; font-size:13px; }
+  .card table th { background:var(--blue); color:#fff; font-size:10px; }
+  .card tr:nth-child(even) td { background:#f7f8fc; }
+  .warn { margin:10px 20px; padding:8px 12px; background:#fff3cd; border:1px solid #ffe08a; border-radius:6px; font-size:12px; }
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1></header>
+<div class="bar">
+  <label>Teacher <select id="fTeacher"><option value="">All</option></select></label>
+  <label>Subject <select id="fSubject"><option value="">All</option></select></label>
+  <button id="clear">Clear</button>
+</div>
+<div class="legend" id="legend"></div>
+<div id="warnings"></div>
+<div class="tabs" id="tabs"></div>
+<div id="views"></div>
+
+<script>
+const D = __DATA__;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayLabel = (d) => d.date ? d.id + ' ' + d.date : d.id;
+const abbr = (s) => (D.subjects[s].abbr || s.slice(0, 3));
+
+$('title').textContent = D.name;
+$('legend').innerHTML = Object.keys(D.subjects).map((s) =>
+  '<span><span class="sw" style="background:#' + D.subjects[s].color + '"></span>' + esc(s) + '</span>').join('')
+  + '<span><span class="sw" style="background:#FFF8F0"></span>Blank (no valid teacher)</span>'
+  + '<span><span class="sw" style="background:#eee"></span>No class</span>';
+
+if (D.warnings.length) {
+  $('warnings').innerHTML = '<div class="warn"><b>' + D.warnings.length + ' scheduling note(s):</b> '
+    + esc(D.warnings.slice(0, 8).join(' · ')) + (D.warnings.length > 8 ? ' …' : '') + '</div>';
+}
+
+const batches = D.groups.flatMap((g) => g.batches.map((b) => Object.assign({group: g}, b)));
+
+function cell(day, p, b) {
+  if (!b.periods.includes(p)) return '<td class="na"></td>';
+  const v = ((D.grid[day] || {})[p] || {})[b.id];
+  if (v === '--' || v === undefined) return '<td class="skip">—</td>';
+  if (v === '') return '<td class="blank"></td>';
+  const s = D.teachers[v];
+  return '<td style="background:#' + D.subjects[s].color + '" data-t="' + esc(v) + '" data-s="' + esc(s)
+    + '"><span class="code">' + esc(v) + '</span><span class="abbr">' + esc(abbr(s)) + '</span></td>';
+}
+
+function dayTable(d) {
+  const n = batches.length + 2;
+  let h = '<div class="scroll"><table><tr><th colspan="2"></th>';
+  D.groups.forEach((g) => {
+    h += '<th class="group" style="background:' + g.color + '" colspan="' + g.batches.length + '">' + esc(g.title) + '</th>';
+  });
+  h += '</tr><tr><th>Period</th><th>Time</th>';
+  batches.forEach((b) => { h += '<th class="batch" style="background:' + b.group.color + '">' + esc(b.id) + '</th>'; });
+  h += '</tr>';
+  D.periods.forEach((p) => {
+    h += '<tr><td class="period">' + esc(p.id) + '</td><td class="time">' + esc(p.label) + '</td>';
+    batches.forEach((b) => { h += cell(d.id, p.id, b); });
+    h += '</tr>';
+    if (D.breaks[p.id]) h += '<tr><td class="brk" colspan="' + n + '">' + esc(D.breaks[p.id]) + '</td></tr>';
+  });
+  h += '<tr><td class="count" colspan="2">Classes today</td>';
+  batches.forEach((b) => {
+    const c = b.periods.filter((p) => { const v = ((D.grid[d.id] || {})[p] || {})[b.id]; return v && v !== '--'; }).length;
+    h += '<td class="count">' + (c || '—') + '</td>';
+  });
+  return h + '</tr></table></div>';
+}
+
+function summary() {
+  let t = '<table><tr><th>Teacher</th>' + D.days.map((d) => '<th>' + esc(dayLabel(d)) + '</th>').join('') + '<th>Week</th></tr>';
+  Object.keys(D.teachers).sort().forEach((c) => {
+    const s = D.teachers[c];
+    t += '<tr><td style="background:#' + D.subjects[s].color + ';font-weight:700">' + esc(c) + '</td>'
+      + D.days.map((d) => '<td>' + (((D.day_load[c] || {})[d.id]) || '—') + '</td>').join('')
+      + '<td><b>' + (D.week_load[c] || '—') + '</b></td></tr>';
+  });
+  t += '</table>';
+  let b = '<table><tr><th>Batch</th>' + D.days.map((d) => '<th>' + esc(dayLabel(d)) + '</th>').join('') + '<th>Week</th></tr>';
+  batches.forEach((x) => {
+    let tot = 0;
+    const cells = D.days.map((d) => {
+      const c = x.periods.filter((p) => { const v = ((D.grid[d.id] || {})[p] || {})[x.id]; return v && v !== '--'; }).length;
+      tot += c; return '<td>' + (c || '—') + '</td>';
+    }).join('');
+    b += '<tr><td style="font-weight:700">' + esc(x.id) + '</td>' + cells + '<td><b>' + (tot || '—') + '</b></td></tr>';
+  });
+  return '<div class="grid2"><div class="card"><h3>Teacher load</h3>' + t + '</div><div class="card"><h3>Classes per batch</h3>' + b + '</table></div></div>';
+}
+
+function show(id) {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.v === id));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+  applyFilter();
+}
+
+function applyFilter() {
+  const t = $('fTeacher').value, s = $('fSubject').value;
+  document.querySelectorAll('.view.active td').forEach((c) => c.classList.remove('hit', 'dim'));
+  if (!t && !s) return;
+  document.querySelectorAll('.view.active td[data-t]').forEach((c) => {
+    const ok = (!t || c.dataset.t === t) && (!s || c.dataset.s === s);
+    c.classList.add(ok ? 'hit' : 'dim');
+  });
+}
+
+D.days.forEach((d) => {
+  const tab = document.createElement('div');
+  tab.className = 'tab'; tab.textContent = dayLabel(d); tab.dataset.v = 'v-' + d.id;
+  tab.onclick = () => show(tab.dataset.v);
+  $('tabs').appendChild(tab);
+  const v = document.createElement('div');
+  v.className = 'view'; v.id = 'v-' + d.id; v.innerHTML = dayTable(d);
+  $('views').appendChild(v);
+});
+const st = document.createElement('div');
+st.className = 'tab'; st.textContent = 'Weekly summary'; st.dataset.v = 'v-summary';
+st.onclick = () => show('v-summary');
+$('tabs').appendChild(st);
+const sv = document.createElement('div');
+sv.className = 'view'; sv.id = 'v-summary'; sv.innerHTML = summary();
+$('views').appendChild(sv);
+
+Object.keys(D.teachers).sort().forEach((c) => {
+  const o = document.createElement('option'); o.value = c; o.textContent = c + ' (' + D.teachers[c] + ')';
+  $('fTeacher').appendChild(o);
+});
+Object.keys(D.subjects).forEach((s) => {
+  const o = document.createElement('option'); o.value = s; o.textContent = s; $('fSubject').appendChild(o);
+});
+$('fTeacher').onchange = applyFilter; $('fSubject').onchange = applyFilter;
+$('clear').onclick = () => { $('fTeacher').value = ''; $('fSubject').value = ''; applyFilter(); };
+show('v-' + D.days[0].id);
+</script>
+</body>
+</html>

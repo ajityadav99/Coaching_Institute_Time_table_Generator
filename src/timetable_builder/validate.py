@@ -1,0 +1,73 @@
+"""Independent validation of a generated timetable against the hard rules."""
+from __future__ import annotations
+
+from collections import defaultdict
+
+from .scheduler import BLANK, SKIP, Result
+
+
+def validate(result: Result) -> list[str]:
+    cfg, grid = result.cfg, result.grid
+    errors: list[str] = []
+    teacher_slots = defaultdict(list)       # (teacher, day, period) -> batches
+    teacher_day = defaultdict(set)          # (teacher, day) -> periods
+    room_use = defaultdict(int)             # (day, period) -> batches
+    group_days = defaultdict(int)           # batch -> days with at least one class
+
+    for day in cfg.days:
+        d = day["id"]
+        for bid in cfg.batch_order():
+            batch = cfg.batch[bid]
+            group = cfg.group[batch["group"]]
+            fixed = cfg.batch_periods(bid)
+
+            # no class outside the batch's fixed periods
+            for p, row in grid[d].items():
+                if bid in row and p not in fixed:
+                    errors.append(f"{d} {bid}: has an entry in {p}, outside its fixed periods")
+
+            values = [grid[d].get(p, {}).get(bid, SKIP) for p in fixed]
+            taught = [v for v in values if v not in (SKIP, BLANK)]
+            if not taught and all(v == SKIP for v in values):
+                continue
+            group_days[bid] += 1
+            if len(values) != group["classes_per_day"]:
+                errors.append(f"{d} {bid}: wrong number of periods")
+
+            if len(set(taught)) != len(taught):
+                errors.append(f"{d} {bid}: same teacher used more than once")
+            subjects = [cfg.teachers[t] for t in taught]
+            if len(set(subjects)) != len(subjects):
+                errors.append(f"{d} {bid}: same subject used more than once")
+            for t in taught:
+                if t not in batch["teachers"]:
+                    errors.append(f"{d} {bid}: {t} is not mapped to this batch")
+                if t in cfg.pending_teachers:
+                    errors.append(f"{d} {bid}: pending teacher {t} was scheduled")
+            for p, v in zip(fixed, values):
+                room_use[(d, p)] += 1
+                if v not in (SKIP, BLANK):
+                    teacher_slots[(v, d, p)].append(bid)
+                    teacher_day[(v, d)].add(p)
+
+    for (t, d, p), batches in teacher_slots.items():
+        if len(batches) > 1:
+            errors.append(f"{d} {p}: teacher {t} is in two batches at once {batches}")
+
+    for (t, d), ps in teacher_day.items():
+        if len(ps) > cfg.max_classes:
+            errors.append(f"{d}: teacher {t} has {len(ps)} classes (max {cfg.max_classes})")
+        span = max(cfg.period[p]["end"] for p in ps) - min(cfg.period[p]["start"] for p in ps)
+        if span > cfg.max_hours * 60:
+            errors.append(f"{d}: teacher {t} works {span / 60:.1f} h (max {cfg.max_hours})")
+
+    for (d, p), n in room_use.items():
+        if n > cfg.max_rooms:
+            errors.append(f"{d} {p}: {n} rooms in use (max {cfg.max_rooms})")
+
+    for bid, n in group_days.items():
+        limit = cfg.group[cfg.batch[bid]["group"]]["days_per_week"]
+        if n > limit:
+            errors.append(f"{bid}: scheduled on {n} days (max {limit})")
+
+    return errors

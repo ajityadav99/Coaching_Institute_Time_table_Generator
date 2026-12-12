@@ -1,0 +1,445 @@
+{
+  "name": "SOM Timetable - Session 26-27",
+  "seed": 99,
+  "days": [
+    {
+      "id": "Mon"
+    },
+    {
+      "id": "Tue"
+    },
+    {
+      "id": "Thu"
+    },
+    {
+      "id": "Fri"
+    },
+    {
+      "id": "Sat"
+    },
+    {
+      "id": "Sun"
+    }
+  ],
+  "periods": [
+    {
+      "id": "P1",
+      "start": "07:30",
+      "end": "08:50"
+    },
+    {
+      "id": "P2",
+      "start": "09:00",
+      "end": "10:25"
+    },
+    {
+      "id": "P3",
+      "start": "10:45",
+      "end": "12:05"
+    },
+    {
+      "id": "P4",
+      "start": "12:15",
+      "end": "13:35"
+    },
+    {
+      "id": "P5",
+      "start": "13:50",
+      "end": "15:10"
+    },
+    {
+      "id": "P6",
+      "start": "16:15",
+      "end": "17:45"
+    },
+    {
+      "id": "P7",
+      "start": "18:00",
+      "end": "19:30"
+    }
+  ],
+  "breaks": [
+    {
+      "after": "P4",
+      "label": "LUNCH BREAK  01:20 PM - 01:50 PM"
+    },
+    {
+      "after": "P5",
+      "label": "DOUBT SESSION  03:10 PM - 04:15 PM"
+    }
+  ],
+  "rules": {
+    "max_classes_per_teacher_per_day": 4,
+    "max_working_hours_per_day": 9,
+    "max_rooms": 18,
+    "non_consecutive_period_pairs": [
+      [
+        "P5",
+        "P6"
+      ]
+    ],
+    "pending_teachers": []
+  },
+  "subjects": {
+    "Physics": {
+      "abbr": "Phy",
+      "color": "ADD8E6"
+    },
+    "Chemistry": {
+      "abbr": "Chem",
+      "color": "FFFACD"
+    },
+    "Botany": {
+      "abbr": "Bot",
+      "color": "90EE90"
+    },
+    "Zoology": {
+      "abbr": "Zoo",
+      "color": "DDA0DD"
+    }
+  },
+  "teachers": {
+    "P1": "Physics",
+    "P2": "Physics",
+    "P3": "Physics",
+    "P4": "Physics",
+    "P5": "Physics",
+    "P6": "Physics",
+    "P7": "Physics",
+    "P8": "Physics",
+    "P9": "Physics",
+    "C1": "Chemistry",
+    "C2": "Chemistry",
+    "C3": "Chemistry",
+    "C4": "Chemistry",
+    "C5": "Chemistry",
+    "C6": "Chemistry",
+    "C7": "Chemistry",
+    "C8": "Chemistry",
+    "C9": "Chemistry",
+    "C10": "Chemistry",
+    "B1": "Botany",
+    "B2": "Botany",
+    "B3": "Botany",
+    "B4": "Botany",
+    "B5": "Botany",
+    "B7": "Botany",
+    "Z1": "Zoology",
+    "Z2": "Zoology",
+    "Z3": "Zoology",
+    "Z4": "Zoology",
+    "Z6": "Zoology",
+    "Z7": "Zoology"
+  },
+  "groups": [
+    {
+      "name": "OR",
+      "title": "OR - One Year Medical (12th)",
+      "color": "1A5276",
+      "classes_per_day": 2,
+      "days_per_week": 4
+    },
+    {
+      "name": "TR",
+      "title": "TR - Two Year Medical (11th)",
+      "color": "145A32",
+      "classes_per_day": 2,
+      "days_per_week": 4
+    },
+    {
+      "name": "RM",
+      "title": "RM - Repeater Medical",
+      "color": "7D6608",
+      "classes_per_day": 3,
+      "days_per_week": 5
+    }
+  ],
+  "batches": [
+    {
+      "id": "OR01",
+      "group": "OR",
+      "start": "P6",
+      "teachers": [
+        "P7",
+        "C3",
+        "B2",
+        "Z6"
+      ]
+    },
+    {
+      "id": "OR03",
+      "group": "OR",
+      "start": "P1",
+      "teachers": [
+        "P3",
+        "C5",
+        "B3",
+        "Z3"
+      ]
+    },
+    {
+      "id": "OR04",
+      "group": "OR",
+      "start": "P1",
+      "teachers": [
+        "P4",
+        "C1",
+        "B3",
+        "Z2"
+      ]
+    },
+    {
+      "id": "OR05",
+      "group": "OR",
+      "start": "P3",
+      "teachers": [
+        "P3",
+        "C3",
+        "B7",
+        "Z2"
+      ]
+    },
+    {
+      "id": "OR06",
+      "group": "OR",
+      "start": "P1",
+      "teachers": [
+        "P7",
+        "C2",
+        "B3",
+        "Z6"
+      ]
+    },
+    {
+      "id": "OR07",
+      "group": "OR",
+      "start": "P3",
+      "teachers": [
+        "P2",
+        "C1",
+        "B7",
+        "Z1"
+      ]
+    },
+    {
+      "id": "OR08",
+      "group": "OR",
+      "start": "P6",
+      "teachers": [
+        "P4",
+        "C3",
+        "B5",
+        "Z3"
+      ]
+    },
+    {
+      "id": "OR1PRO",
+      "group": "OR",
+      "start": "P3",
+      "teachers": [
+        "P7",
+        "C3",
+        "B5",
+        "Z2"
+      ]
+    },
+    {
+      "id": "TR01",
+      "group": "TR",
+      "start": "P6",
+      "teachers": [
+        "P3",
+        "C1",
+        "B3",
+        "Z1"
+      ]
+    },
+    {
+      "id": "TR03",
+      "group": "TR",
+      "start": "P1",
+      "teachers": [
+        "P3",
+        "C9",
+        "B3",
+        "Z1"
+      ]
+    },
+    {
+      "id": "TR04",
+      "group": "TR",
+      "start": "P2",
+      "teachers": [
+        "P2",
+        "C9",
+        "B3",
+        "Z1"
+      ]
+    },
+    {
+      "id": "TR05",
+      "group": "TR",
+      "start": "P3",
+      "teachers": [
+        "P4",
+        "C3",
+        "B5",
+        "Z2"
+      ]
+    },
+    {
+      "id": "TR06",
+      "group": "TR",
+      "start": "P2",
+      "teachers": [
+        "P4",
+        "C1",
+        "B5",
+        "Z3"
+      ]
+    },
+    {
+      "id": "RM01",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P3",
+        "C5",
+        "B5",
+        "Z6"
+      ]
+    },
+    {
+      "id": "RM02",
+      "group": "RM",
+      "start": "P2",
+      "teachers": [
+        "P2",
+        "C8",
+        "B5",
+        "Z6"
+      ]
+    },
+    {
+      "id": "RM03",
+      "group": "RM",
+      "start": "P2",
+      "teachers": [
+        "P4",
+        "C8",
+        "B2",
+        "Z2"
+      ]
+    },
+    {
+      "id": "RM04",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P2",
+        "C3",
+        "B3",
+        "Z6"
+      ]
+    },
+    {
+      "id": "RM05",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P4",
+        "C1",
+        "B2",
+        "Z6"
+      ]
+    },
+    {
+      "id": "RM06",
+      "group": "RM",
+      "start": "P2",
+      "teachers": [
+        "P2",
+        "C1",
+        "B3",
+        "Z6"
+      ]
+    },
+    {
+      "id": "RM07",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P7",
+        "C3",
+        "B5",
+        "Z3"
+      ]
+    },
+    {
+      "id": "RM08",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P3",
+        "C5",
+        "B1",
+        "Z4"
+      ]
+    },
+    {
+      "id": "RM09",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P3",
+        "C3",
+        "B1",
+        "Z4"
+      ]
+    },
+    {
+      "id": "RM10",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P2",
+        "C1",
+        "B3",
+        "Z1"
+      ]
+    },
+    {
+      "id": "RM11",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P7",
+        "C3",
+        "B5",
+        "Z4"
+      ]
+    },
+    {
+      "id": "RM12",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P3",
+        "C9",
+        "B5",
+        "Z2"
+      ]
+    },
+    {
+      "id": "RM+",
+      "group": "RM",
+      "start": "P3",
+      "teachers": [
+        "P7",
+        "C10",
+        "B3",
+        "Z1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "timetable-builder"
+version = "1.0.0"
+description = "Rule-checked weekly timetable generator driven by a JSON config"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["openpyxl>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+timetable-builder = "timetable_builder.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+timetable_builder = ["templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
