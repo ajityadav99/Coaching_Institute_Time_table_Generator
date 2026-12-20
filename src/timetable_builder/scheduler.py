@@ -137,7 +137,8 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
         Batches that must run today to reach their weekly quota go first, then
         batches with a preferred room, then the largest batches. A batch keeps
         its preferred room when it is free and big enough; otherwise it gets
-        the smallest free room that seats everyone."""
+        the smallest free room that seats everyone (the biggest free room when
+        its strength is unknown)."""
         days_left = len(cfg.days) - day_index
         wanted = []
         for b in cfg.batches:
@@ -155,7 +156,12 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                 chosen[b["id"]] = None
                 continue
             pref = [r for r in fits if r["id"] == b.get("room")]
-            pick = pref[0] if pref else min(fits, key=lambda r: (r["capacity"], r["id"]))
+            if pref:
+                pick = pref[0]
+            elif strength(b) is None:   # size unknown: give it the biggest free room
+                pick = max(fits, key=lambda r: (r["capacity"], r["id"]))
+            else:
+                pick = min(fits, key=lambda r: (r["capacity"], r["id"]))
             chosen[b["id"]] = pick["id"]
             for p in periods:
                 room_busy[(d, p)].add(pick["id"])

@@ -99,7 +99,7 @@ function dayTable(d) {
   batches.forEach((b) => { h += '<th class="batch" style="background:' + b.group.color + '">' + esc(b.id) + '</th>'; });
   h += '</tr>';
   if (Object.keys(D.rooms || {}).length) {
-    h += '<tr><td class="period">Room</td><td class="time">seats / students</td>';
+    h += '<tr><td class="period">Room</td><td class="time">room seats / seats needed</td>';
     batches.forEach((b) => {
       const r = ((D.room_of || {})[d.id] || {})[b.id];
       if (!r) { h += '<td class="skip">—</td>'; return; }

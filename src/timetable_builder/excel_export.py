@@ -58,7 +58,7 @@ def _day_sheet(ws, result: Result, day: dict):
     row = 4
     if cfg.rooms:
         _cell(ws, row, 1, "Room", bg=PERIOD_BG, bold=True)
-        _cell(ws, row, 2, "seats / students", bg=PERIOD_BG, size=8, align="left")
+        _cell(ws, row, 2, "room seats / seats needed", bg=PERIOD_BG, size=8, align="left")
         for i, bid in enumerate(order, start=3):
             rid = result.rooms.get(d, {}).get(bid)
             if not rid:
