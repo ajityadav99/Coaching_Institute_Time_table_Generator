@@ -8,3 +8,9 @@ venv/
 .pytest_cache/
 output/
 .DS_Store
+
+# Keep private source documents and scratch files out of the public repo
+*.docx
+*.zip
+*_tmp.py
+.claude/settings.local.json
