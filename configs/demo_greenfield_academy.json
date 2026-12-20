@@ -1,0 +1,306 @@
+{
+  "name": "Greenfield Academy - Week of 1-6 Feb 2027",
+  "seed": 8,
+  "days": [
+    {
+      "id": "Mon",
+      "date": "01 Feb 2027"
+    },
+    {
+      "id": "Tue",
+      "date": "02 Feb 2027"
+    },
+    {
+      "id": "Wed",
+      "date": "03 Feb 2027"
+    },
+    {
+      "id": "Thu",
+      "date": "04 Feb 2027"
+    },
+    {
+      "id": "Fri",
+      "date": "05 Feb 2027"
+    },
+    {
+      "id": "Sat",
+      "date": "06 Feb 2027"
+    }
+  ],
+  "periods": [
+    {
+      "id": "P1",
+      "start": "08:00",
+      "end": "09:20"
+    },
+    {
+      "id": "P2",
+      "start": "09:30",
+      "end": "10:50"
+    },
+    {
+      "id": "P3",
+      "start": "11:10",
+      "end": "12:30"
+    },
+    {
+      "id": "P4",
+      "start": "12:40",
+      "end": "14:00"
+    },
+    {
+      "id": "P5",
+      "start": "14:40",
+      "end": "16:00"
+    },
+    {
+      "id": "P6",
+      "start": "16:10",
+      "end": "17:30"
+    }
+  ],
+  "breaks": [
+    {
+      "after": "P2",
+      "label": "SHORT BREAK  10:50 AM - 11:10 AM"
+    },
+    {
+      "after": "P4",
+      "label": "LUNCH  02:00 PM - 02:40 PM"
+    }
+  ],
+  "rules": {
+    "max_classes_per_teacher_per_day": 4,
+    "max_working_hours_per_day": 8,
+    "max_rooms": 7,
+    "non_consecutive_period_pairs": [],
+    "pending_teachers": []
+  },
+  "subjects": {
+    "Physics": {
+      "abbr": "Phy",
+      "color": "ADD8E6"
+    },
+    "Chemistry": {
+      "abbr": "Chem",
+      "color": "FFFACD"
+    },
+    "Biology": {
+      "abbr": "Bio",
+      "color": "90EE90"
+    },
+    "Mathematics": {
+      "abbr": "Math",
+      "color": "FFDAB9"
+    }
+  },
+  "teachers": {
+    "PHY1": "Physics",
+    "PHY2": "Physics",
+    "PHY3": "Physics",
+    "CHE1": "Chemistry",
+    "CHE2": "Chemistry",
+    "CHE3": "Chemistry",
+    "BIO1": "Biology",
+    "BIO2": "Biology",
+    "MAT1": "Mathematics",
+    "MAT2": "Mathematics"
+  },
+  "teacher_rules": {
+    "CHE3": {
+      "days_off": [
+        "Sat"
+      ]
+    },
+    "BIO2": {
+      "window": [
+        "11:00",
+        "17:30"
+      ]
+    },
+    "PHY3": {
+      "max_classes": 3
+    }
+  },
+  "groups": [
+    {
+      "name": "XII",
+      "title": "Class 12",
+      "color": "1A5276",
+      "classes_per_day": 2,
+      "days_per_week": 5
+    },
+    {
+      "name": "XI",
+      "title": "Class 11",
+      "color": "145A32",
+      "classes_per_day": 2,
+      "days_per_week": 5
+    },
+    {
+      "name": "RPT",
+      "title": "Repeaters",
+      "color": "6C3483",
+      "classes_per_day": 3,
+      "days_per_week": 5
+    }
+  ],
+  "rooms": [
+    {
+      "id": "Room 101",
+      "capacity": 60
+    },
+    {
+      "id": "Room 102",
+      "capacity": 60
+    },
+    {
+      "id": "Room 103",
+      "capacity": 45
+    },
+    {
+      "id": "Room 201",
+      "capacity": 80
+    },
+    {
+      "id": "Room 202",
+      "capacity": 80
+    },
+    {
+      "id": "Main Hall",
+      "capacity": 120
+    },
+    {
+      "id": "Room 104",
+      "capacity": 40,
+      "blocked": {
+        "P1": "staff meeting"
+      }
+    }
+  ],
+  "batches": [
+    {
+      "id": "XII-A",
+      "group": "XII",
+      "start": "P1",
+      "teachers": [
+        "PHY1",
+        "CHE1",
+        "BIO1"
+      ],
+      "strength": 58,
+      "room": "Room 101"
+    },
+    {
+      "id": "XII-B",
+      "group": "XII",
+      "start": "P1",
+      "teachers": [
+        "PHY2",
+        "CHE2",
+        "BIO2"
+      ],
+      "strength": 72,
+      "room": "Room 201"
+    },
+    {
+      "id": "XII-E",
+      "group": "XII",
+      "start": "P1",
+      "teachers": [
+        "PHY3",
+        "CHE3",
+        "MAT1"
+      ],
+      "strength": 44,
+      "room": "Room 103"
+    },
+    {
+      "id": "XI-A",
+      "group": "XI",
+      "start": "P5",
+      "teachers": [
+        "PHY1",
+        "CHE2",
+        "BIO1"
+      ],
+      "strength": 55,
+      "room": "Room 101"
+    },
+    {
+      "id": "XI-B",
+      "group": "XI",
+      "start": "P5",
+      "teachers": [
+        "PHY2",
+        "CHE1",
+        "BIO2"
+      ],
+      "strength": 38,
+      "room": "Room 104"
+    },
+    {
+      "id": "XI-E",
+      "group": "XI",
+      "start": "P5",
+      "teachers": [
+        "PHY3",
+        "CHE3",
+        "MAT2"
+      ],
+      "strength": 49,
+      "room": "Room 102"
+    },
+    {
+      "id": "RPT-1",
+      "group": "RPT",
+      "start": "P2",
+      "teachers": [
+        "PHY1",
+        "CHE3",
+        "BIO2"
+      ],
+      "strength": 110,
+      "room": "Main Hall"
+    },
+    {
+      "id": "RPT-2",
+      "group": "RPT",
+      "start": "P3",
+      "teachers": [
+        "PHY2",
+        "CHE1",
+        "BIO1"
+      ],
+      "strength": 76,
+      "room": "Room 202"
+    },
+    {
+      "id": "RPT-3",
+      "group": "RPT",
+      "start": "P3",
+      "teachers": [
+        "PHY3",
+        "CHE2",
+        "BIO2"
+      ],
+      "strength": 64,
+      "room": "Room 201",
+      "days_off": [
+        "Sat"
+      ]
+    },
+    {
+      "id": "RPT-4",
+      "group": "RPT",
+      "start": "P2",
+      "teachers": [
+        "PHY2",
+        "CHE2",
+        "MAT1"
+      ],
+      "strength": 52,
+      "room": "Room 102"
+    }
+  ]
+}

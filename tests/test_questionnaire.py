@@ -11,7 +11,7 @@ from timetable_builder.validate import validate
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
 
 
-@pytest.mark.parametrize("name", ["som_2027_week1.json", "example_small_school.json"])
+@pytest.mark.parametrize("name", ["som_2027_week1.json", "example_small_school.json", "demo_greenfield_academy.json"])
 def test_round_trip_gives_the_same_timetable(tmp_path, name):
     original = load_config(CONFIGS / name)
     path = tmp_path / "q.xlsx"

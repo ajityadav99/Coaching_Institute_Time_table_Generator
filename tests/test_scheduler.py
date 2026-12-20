@@ -9,7 +9,7 @@ from timetable_builder.validate import validate
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
 
 
-@pytest.fixture(params=["session_26_27_som.json", "example_small_school.json", "som_2027_week1.json"])
+@pytest.fixture(params=["session_26_27_som.json", "example_small_school.json", "som_2027_week1.json", "demo_greenfield_academy.json"])
 def cfg(request):
     return load_config(CONFIGS / request.param)
 

@@ -38,19 +38,19 @@ T_RULE = "9 Rules"
 T_SPEC = "10 Special needs"
 
 INST_Q = [
-    ("Institute name", "ABC Coaching, Kanpur branch"),
-    ("Stream / school (optional)", "School of Medicine (SOM)"),
-    ("Title printed on the timetable", "SOM Timetable – Week 1, Jan 2027"),
-    ("Week start date (DD-MM-YYYY)", "04-01-2027. Leave blank for an undated weekly template"),
-    ("Working days", "Mon, Tue, Thu, Fri, Sat, Sun (leave out the weekly off day)"),
-    ("Closed days or holidays this week", "01-01-2027 or Fri. Blank if none"),
+    ("Institute name", "Greenfield Academy"),
+    ("Stream / school (optional)", "Medical and Engineering"),
+    ("Title printed on the timetable", "Greenfield Academy – Week of 1-6 Feb 2027"),
+    ("Week start date (DD-MM-YYYY)", "01-02-2027. Leave blank for an undated weekly template"),
+    ("Working days", "Mon, Tue, Wed, Thu, Fri, Sat (leave out the weekly off day)"),
+    ("Closed days or holidays this week", "05-02-2027 or Fri. Blank if none"),
     ("Arrangement number", "Any whole number. Change it to get a different valid timetable"),
 ]
 RULE_Q = [
     ("Max classes per teacher per day", "4", "Hard limit"),
     ("Max working hours per teacher per day", "9", "From a teacher's first class start to last class end"),
     ("Max classrooms in use at the same time", "", "Blank = number of rooms on tab 6 (or no limit)"),
-    ("Teachers whose details are pending", "", "Codes, e.g. P1, B7. Their classes are left blank"),
+    ("Teachers whose details are pending", "", "Codes, e.g. PHY3. Their classes are left blank"),
 ]
 ALWAYS = [
     "A teacher is never in two batches at the same time.",
@@ -245,7 +245,13 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
            "Optional. Name each shift here, then give a teacher a shift on tab 5 to keep all their classes "
            "inside it. Teachers with \"Any\" can be used at any time.", 4)
     _header(ws, ["Slot", "Start", "End", "Notes"], [14, 10, 10, 40])
-    _rows(ws, [], 4, blank=8, examples=[("Slot 1", "07:30", "15:30")] if examples else ())
+    windows = []
+    for tr in raw.get("teacher_rules", {}).values():
+        if tr.get("window") and list(tr["window"]) not in windows:
+            windows.append(list(tr["window"]))
+    slot_name = {tuple(w): f"Slot {i + 1}" for i, w in enumerate(windows)}
+    _rows(ws, [[slot_name[tuple(w)], w[0], w[1]] for w in windows], 4, blank=8,
+          examples=[("Slot 1", "07:30", "15:30")] if examples else ())
 
     # 5 Teachers ----------------------------------------------------------
     ws = wb.create_sheet(T_TEACH)
@@ -254,8 +260,12 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
     _header(ws, ["Code", "Subject", "Stream", "Name (optional, never printed)", "Working slot",
                  "Days NOT available", "Max classes per day (blank = tab 9)", "Notes"],
             [9, 14, 10, 26, 13, 20, 16, 34])
-    data = [[c, s, "", "", "Any"] for c, s in raw.get("teachers", {}).items()]
-    _rows(ws, data, 8, blank=60, examples=[("C1", "Chemistry", "SOM", "", "Slot 2", "Sun", 3)] if examples else ())
+    data = []
+    for c, subj in raw.get("teachers", {}).items():
+        tr = raw.get("teacher_rules", {}).get(c, {})
+        data.append([c, subj, "", "", slot_name[tuple(tr["window"])] if tr.get("window") else "Any",
+                     ", ".join(tr.get("days_off", [])), tr.get("max_classes")])
+    _rows(ws, data, 8, blank=60, examples=[("CHE1", "Chemistry", "Medical", "", "Slot 2", "Sat", 3)] if examples else ())
     _list(ws, '"Any,Slot 1,Slot 2,Slot 3"', "E5:E200")
 
     # 6 Rooms -------------------------------------------------------------
@@ -264,7 +274,7 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
            "List periods when the room is used by someone else.", 4)
     _header(ws, ["Room name", "Seats", "Periods NOT available", "Notes"], [18, 8, 24, 40])
     data = [[r["id"], r["capacity"], ", ".join(r.get("blocked", {}) or [])] for r in raw.get("rooms", [])]
-    _rows(ws, data, 4, blank=40, examples=[("Room 1", 60, "P2")] if examples else ())
+    _rows(ws, data, 4, blank=40, examples=[("Room 101", 60, "P2")] if examples else ())
 
     # 7 Batch types -------------------------------------------------------
     ws = wb.create_sheet(T_TYPE)
@@ -274,11 +284,11 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
             [10, 34, 10, 10, 10, 30])
     data = [[g["name"], g.get("title", g["name"]), g["classes_per_day"], g["days_per_week"], i + 1]
             for i, g in enumerate(raw.get("groups", []))]
-    _rows(ws, data, 6, blank=8, examples=[("RM", "Repeater Medical", 3, 5, 1)] if examples else ())
+    _rows(ws, data, 6, blank=8, examples=[("RPT", "Repeaters", 3, 5, 1)] if examples else ())
 
     # 8 Batches -----------------------------------------------------------
     ws = wb.create_sheet(T_BATCH)
-    subjects = list(raw.get("subjects", {})) or ["Physics", "Chemistry", "Botany", "Zoology", "Mathematics"]
+    subjects = list(raw.get("subjects", {})) or ["Physics", "Chemistry", "Biology", "Mathematics"]
     cols = ["Batch ID", "Type", "Students", "Start period", "Preferred room", "Days NOT available"] \
         + subjects + ["Notes"]
     _title(ws, "8. Batches", "One row per batch. Under each subject put the code of the teacher who "
@@ -295,7 +305,7 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
                      ", ".join(b.get("days_off", []))]
                     + [", ".join(by_subj.get(s, [])) for s in subjects])
     _rows(ws, data, len(cols), blank=60,
-          examples=[("RM01", "RM", 104, "P3", "Room 1", "", "P3", "C5", "B5", "Z6")] if examples else ())
+          examples=[("XII-A", "XII", 58, "P1", "Room 101", "", "PHY1", "CHE1", "BIO1")] if examples else ())
 
     # 9 Rules -------------------------------------------------------------
     ws = wb.create_sheet(T_RULE)
@@ -323,8 +333,8 @@ def write_questionnaire(path, raw: dict | None = None) -> str:
     _rows(ws, [], 7, blank=40, examples=[
         (1, "Practicals must be in a lab", "Room", "Lab 1", "Hard", "High"),
         (2, "Sunday morning is a weekly test, no classes before 12:00", "Day", "Sun", "Hard", "High"),
-        (3, "Two batches share one lecture in the hall", "Batch", "OR05, OR07", "Soft", "Medium"),
-        (4, "At least 4 Physics classes per batch per week", "Batch", "All RM", "Hard", "High"),
+        (3, "Two batches share one lecture in the hall", "Batch", "XI-A, XI-B", "Soft", "Medium"),
+        (4, "At least 4 Physics classes per batch per week", "Batch", "All RPT", "Hard", "High"),
     ])
     _list(ws, '"Teacher,Batch,Room,Day,Subject,Whole institute"', "C5:C60")
     _list(ws, '"Hard,Soft"', "E5:E60")

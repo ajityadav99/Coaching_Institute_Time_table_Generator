@@ -75,10 +75,10 @@ Want to keep several questionnaires (one per branch or per week)? Drag any fille
 If something in the questionnaire is missing or wrong, the window names the **tab and row** to fix, for example:
 
 ```
-Please fix the questionnaire: Tab '8 Batches', row 7: teacher 'C11' (Chemistry, RM03) is not on tab 5
+Please fix the questionnaire: Tab '8 Batches', row 9: teacher 'CHE9' (Chemistry, RPT-3) is not on tab 5
 ```
 
-A complete, filled example for a real medical-coaching setup is in [`examples/SOM_Jan_2027_Questionnaire.xlsx`](examples/SOM_Jan_2027_Questionnaire.xlsx). Copy it over `Timetable_Questionnaire.xlsx` and double-click Build Timetable to see the whole flow working before you enter your own data.
+A complete, filled example for a made-up institute, **Greenfield Academy** (10 batches across Class 11, Class 12 and repeaters, 10 teachers, 7 rooms), is in [`examples/Demo_Greenfield_Academy_Questionnaire.xlsx`](examples/Demo_Greenfield_Academy_Questionnaire.xlsx). Copy it over `Timetable_Questionnaire.xlsx` and double-click Build Timetable to see the whole flow working before you enter your own data. All screenshots and GIFs in this guide come from that demo.
 
 ## 4. Filling in the questionnaire, tab by tab
 
@@ -172,7 +172,7 @@ pip install -e .
 
 timetable-builder questionnaire --out my_institute.xlsx            # blank questionnaire
 timetable-builder from-questionnaire --input my_institute.xlsx --out output --open
-timetable-builder generate --config configs/som_2027_week1.json --out output
+timetable-builder generate --config configs/demo_greenfield_academy.json --out output
 ```
 
 ![Command line run](docs/images/cli.gif)
@@ -222,8 +222,9 @@ Not yet automatic (write these on the Special needs tab): labs or room types, we
 |---|---|
 | `Timetable_Questionnaire.xlsx` | Blank questionnaire to fill in |
 | `Build_Timetable.bat`, `build_timetable.command` | One-click builders for Windows and Mac/Linux |
-| `examples/SOM_Jan_2027_Questionnaire.xlsx` | Filled example: 26 batches (12th, 11th, repeaters), 31 teacher codes, 18 rooms, week of 4–10 Jan 2027. Student counts in it are stand-ins equal to each batch's room size |
-| `configs/` | JSON configs: SOM session 26-27, SOM week of 4–10 Jan 2027, and a small generic school |
+| `examples/Demo_Greenfield_Academy_Questionnaire.xlsx` | Filled demo with made-up data: Greenfield Academy, 10 batches, 10 teachers, 7 rooms, week of 1–6 Feb 2027. Used for every screenshot in this guide |
+| `examples/SOM_Jan_2027_Questionnaire.xlsx` | A larger filled example: 26 batches, 31 teacher codes, 18 rooms |
+| `configs/` | JSON configs: the Greenfield Academy demo, a small generic school, and the SOM session configs |
 | `src/timetable_builder/` | The engine, validator, questionnaire reader and exporters |
 | `tests/` | Automated tests, run on every push by GitHub Actions |
 | `docs/` | Install, usage, config reference and organisation guides |
