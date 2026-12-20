@@ -98,6 +98,27 @@ class Config:
                     raise ConfigError(f"Batch {b['id']}: unknown teacher '{t}'")
         self._periods_cache = {b["id"]: self._run(b) for b in self.batches}
 
+        # optional named rooms with seat capacity
+        self.rooms = []
+        for r in raw.get("rooms", []):
+            if "id" not in r or "capacity" not in r:
+                raise ConfigError(f"Room needs 'id' and 'capacity': {r}")
+            blocked = r.get("blocked", {})
+            if isinstance(blocked, list):
+                blocked = {p: "reserved" for p in blocked}
+            for pid in blocked:
+                if pid not in self.period:
+                    raise ConfigError(f"Room {r['id']}: blocked period '{pid}' is unknown")
+            self.rooms.append({"id": r["id"], "capacity": int(r["capacity"]), "blocked": dict(blocked)})
+        self.room = {r["id"]: r for r in self.rooms}
+        if len(self.room) != len(self.rooms):
+            raise ConfigError("Duplicate room ids")
+        for b in self.batches:
+            if b.get("room") is not None and b["room"] not in self.room:
+                raise ConfigError(f"Batch {b['id']}: unknown room '{b['room']}'")
+            if b.get("strength") is not None and int(b["strength"]) < 0:
+                raise ConfigError(f"Batch {b['id']}: strength must be 0 or more")
+
     # ------------------------------------------------------------------
     def consecutive(self, a: str, b: str) -> bool:
         ia, ib = self.period_ids.index(a), self.period_ids.index(b)

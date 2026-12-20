@@ -36,6 +36,8 @@ class Result:
     week_load: dict
     batch_days: dict
     warnings: list = field(default_factory=list)
+    # rooms[day][batch] -> room id (only when the config defines rooms)
+    rooms: dict = field(default_factory=dict)
 
     def batch_count(self, batch: str, day: str) -> int:
         return sum(
@@ -55,6 +57,8 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
     week_load = defaultdict(int)
     batch_days = defaultdict(int)
     rooms = defaultdict(int)
+    room_busy = defaultdict(set)            # (day, period) -> room ids
+    room_of: dict = {d["id"]: {} for d in cfg.days}
     warnings: list = []
     ids = cfg.period_ids
     max_span = cfg.max_hours * 60
@@ -119,8 +123,51 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                 plan.append(None)
         return plan
 
-    for day in cfg.days:
+    def strength(batch):
+        v = batch.get("strength")
+        return int(v) if v is not None else None
+
+    def room_free(room, d, periods):
+        return all(p not in room["blocked"] and room["id"] not in room_busy[(d, p)]
+                   for p in periods)
+
+    def allocate_rooms(d, day_index):
+        """Give each batch that still needs days a room for its whole run.
+
+        Batches that must run today to reach their weekly quota go first, then
+        batches with a preferred room, then the largest batches. A batch keeps
+        its preferred room when it is free and big enough; otherwise it gets
+        the smallest free room that seats everyone."""
+        days_left = len(cfg.days) - day_index
+        wanted = []
+        for b in cfg.batches:
+            need = cfg.group[b["group"]]["days_per_week"] - batch_days[b["id"]]
+            if need > 0:
+                wanted.append((need >= days_left, b.get("room") is not None,
+                               strength(b) or 0, rng.random(), b))
+        wanted.sort(key=lambda x: x[:4], reverse=True)
+        chosen = {}
+        for *_, b in wanted:
+            periods = cfg.batch_periods(b["id"])
+            size = strength(b) or 0
+            fits = [r for r in cfg.rooms if r["capacity"] >= size and room_free(r, d, periods)]
+            if not fits:
+                chosen[b["id"]] = None
+                continue
+            pref = [r for r in fits if r["id"] == b.get("room")]
+            pick = pref[0] if pref else min(fits, key=lambda r: (r["capacity"], r["id"]))
+            chosen[b["id"]] = pick["id"]
+            for p in periods:
+                room_busy[(d, p)].add(pick["id"])
+        return chosen
+
+    def release_room(d, rid, periods):
+        for p in periods:
+            room_busy[(d, p)].discard(rid)
+
+    for day_index, day in enumerate(cfg.days):
         d = day["id"]
+        chosen = allocate_rooms(d, day_index) if cfg.rooms else {}
         for group in cfg.groups:
             members = [b for b in cfg.batches if b["group"] == group["name"]]
             rng.shuffle(members)
@@ -132,10 +179,19 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                     for p in periods:
                         put(d, p, bid, SKIP)
                     continue
+                if cfg.rooms and chosen.get(bid) is None:
+                    for p in periods:
+                        put(d, p, bid, SKIP)
+                    size = strength(batch)
+                    warnings.append(f"{d} {bid}: skipped, no free room"
+                                    + (f" with {size}+ seats" if size else ""))
+                    continue
                 if any(rooms[(d, p)] >= cfg.max_rooms for p in periods):
                     for p in periods:
                         put(d, p, bid, SKIP)
-                    warnings.append(f"{d} {bid}: skipped, no free room in its periods")
+                    if chosen.get(bid):
+                        release_room(d, chosen[bid], periods)
+                    warnings.append(f"{d} {bid}: skipped, room limit reached in its periods")
                     continue
 
                 plan = plan_batch(batch, d, periods)
@@ -143,10 +199,14 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                 if blanks > len(periods) / 2:
                     for p in periods:
                         put(d, p, bid, SKIP)
+                    if chosen.get(bid):
+                        release_room(d, chosen[bid], periods)
                     warnings.append(f"{d} {bid}: skipped, not enough free teachers")
                     continue
 
                 batch_days[bid] += 1
+                if chosen.get(bid):
+                    room_of[d][bid] = chosen[bid]
                 for p, t in zip(periods, plan):
                     rooms[(d, p)] += 1
                     if t is None:
@@ -159,4 +219,4 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                     day_periods[t][d].add(p)
                     week_load[t] += 1
 
-    return Result(cfg, grid, day_load, week_load, batch_days, warnings)
+    return Result(cfg, grid, day_load, week_load, batch_days, warnings, room_of)

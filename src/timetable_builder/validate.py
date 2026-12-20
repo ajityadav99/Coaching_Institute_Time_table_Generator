@@ -65,6 +65,31 @@ def validate(result: Result) -> list[str]:
         if n > cfg.max_rooms:
             errors.append(f"{d} {p}: {n} rooms in use (max {cfg.max_rooms})")
 
+    if cfg.rooms:
+        held = defaultdict(list)            # (day, period, room) -> batches
+        for d, by_batch in result.rooms.items():
+            for bid, rid in by_batch.items():
+                room = cfg.room.get(rid)
+                if room is None:
+                    errors.append(f"{d} {bid}: unknown room {rid}")
+                    continue
+                size = cfg.batch[bid].get("strength")
+                if size is not None and int(size) > room["capacity"]:
+                    errors.append(f"{d} {bid}: {size} students in {rid} ({room['capacity']} seats)")
+                for p in cfg.batch_periods(bid):
+                    if p in room["blocked"]:
+                        errors.append(f"{d} {bid}: {rid} is reserved in {p}")
+                    held[(d, p, rid)].append(bid)
+        for (d, p, rid), bs in held.items():
+            if len(bs) > 1:
+                errors.append(f"{d} {p}: {rid} is double-booked {bs}")
+        for day in cfg.days:
+            d = day["id"]
+            for bid in cfg.batch_order():
+                vals = [grid[d].get(p, {}).get(bid, SKIP) for p in cfg.batch_periods(bid)]
+                if any(v != SKIP for v in vals) and bid not in result.rooms.get(d, {}):
+                    errors.append(f"{d} {bid}: has classes but no room")
+
     for bid, n in group_days.items():
         limit = cfg.group[cfg.batch[bid]["group"]]["days_per_week"]
         if n > limit:

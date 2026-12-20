@@ -22,13 +22,16 @@ def result_to_dict(result: Result) -> dict:
                 "title": g.get("title", g["name"]),
                 "color": "#" + g["color"],
                 "batches": [
-                    {"id": b["id"], "periods": cfg.batch_periods(b["id"])}
+                    {"id": b["id"], "periods": cfg.batch_periods(b["id"]),
+                     "strength": b.get("strength")}
                     for b in cfg.batches if b["group"] == g["name"]
                 ],
             }
             for g in cfg.groups
         ],
         "grid": result.grid,
+        "rooms": {r["id"]: r["capacity"] for r in cfg.rooms},
+        "room_of": result.rooms,
         "day_load": {t: dict(v) for t, v in result.day_load.items()},
         "week_load": dict(result.week_load),
         "warnings": result.warnings,

@@ -56,6 +56,19 @@ def _day_sheet(ws, result: Result, day: dict):
         _cell(ws, 3, i, bid, bg=g.get("color", "444444"), bold=True, color="FFFFFF", size=8)
 
     row = 4
+    if cfg.rooms:
+        _cell(ws, row, 1, "Room", bg=PERIOD_BG, bold=True)
+        _cell(ws, row, 2, "seats / students", bg=PERIOD_BG, size=8, align="left")
+        for i, bid in enumerate(order, start=3):
+            rid = result.rooms.get(d, {}).get(bid)
+            if not rid:
+                _cell(ws, row, i, "—", bg=SKIP_BG, color="AAAAAA", size=8)
+                continue
+            size = cfg.batch[bid].get("strength")
+            _cell(ws, row, i, f"{rid}\n{cfg.room[rid]['capacity']} / {size if size is not None else '?'}",
+                  bg="EEF3FB", size=8, wrap=True)
+        ws.row_dimensions[row].height = 30
+        row += 1
     for p in cfg.periods:
         _cell(ws, row, 1, p["id"], bg=PERIOD_BG, bold=True)
         _cell(ws, row, 2, p["label"], bg=PERIOD_BG, size=8, align="left")
@@ -86,7 +99,7 @@ def _day_sheet(ws, result: Result, day: dict):
         n = result.batch_count(bid, d)
         _cell(ws, row, i, n or "—", bg="2C3E50", bold=True, color="FFFFFF")
 
-    ws.freeze_panes = "C4"
+    ws.freeze_panes = "C5" if cfg.rooms else "C4"
     ws.column_dimensions["A"].width = 8
     ws.column_dimensions["B"].width = 20
     for i in range(3, ncols + 1):

@@ -9,7 +9,7 @@ from timetable_builder.validate import validate
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
 
 
-@pytest.fixture(params=["session_26_27_som.json", "example_small_school.json"])
+@pytest.fixture(params=["session_26_27_som.json", "example_small_school.json", "som_2027_week1.json"])
 def cfg(request):
     return load_config(CONFIGS / request.param)
 
@@ -70,3 +70,38 @@ def test_run_that_does_not_fit_is_rejected():
     broken = {**raw, "batches": [{"id": "X", "group": "SR", "start": "P5", "teachers": ["M1", "S1", "E1"]}]}
     with pytest.raises(ConfigError):
         Config(broken)
+
+
+def _with_rooms(strengths, rooms):
+    raw = load_config(CONFIGS / "example_small_school.json").raw
+    batches = [{**b, "strength": strengths.get(b["id"])} for b in raw["batches"]]
+    return Config({**raw, "batches": batches, "rooms": rooms})
+
+
+def test_rooms_fit_strength_and_are_not_double_booked():
+    raw = load_config(CONFIGS / "example_small_school.json").raw
+    ids = [b["id"] for b in raw["batches"]]
+    rooms = [{"id": f"R{i}", "capacity": 30 + 10 * i} for i in range(len(ids))]
+    cfg = _with_rooms({b: 30 + 10 * i for i, b in enumerate(ids)}, rooms)
+    result = schedule(cfg)
+    assert validate(result) == []
+    for d, by_batch in result.rooms.items():
+        for bid, rid in by_batch.items():
+            assert cfg.room[rid]["capacity"] >= cfg.batch[bid]["strength"]
+
+
+def test_batch_too_big_for_every_room_is_skipped():
+    raw = load_config(CONFIGS / "example_small_school.json").raw
+    big = raw["batches"][0]["id"]
+    rooms = [{"id": f"R{i}", "capacity": 40} for i in range(len(raw["batches"]))]
+    result = schedule(_with_rooms({big: 500}, rooms))
+    assert validate(result) == []
+    assert all(big not in by_batch for by_batch in result.rooms.values())
+    assert any(big in w and "no free room" in w for w in result.warnings)
+
+
+def test_unknown_preferred_room_is_rejected():
+    raw = load_config(CONFIGS / "example_small_school.json").raw
+    batches = [{**raw["batches"][0], "room": "Nowhere"}] + raw["batches"][1:]
+    with pytest.raises(ConfigError):
+        Config({**raw, "batches": batches, "rooms": [{"id": "R1", "capacity": 10}]})
