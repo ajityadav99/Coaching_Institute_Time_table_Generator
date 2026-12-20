@@ -152,6 +152,28 @@ def _summary_sheet(ws, result: Result):
     ws.freeze_panes = "B3"
 
 
+def _notes_sheet(ws, result: Result):
+    cfg = result.cfg
+    labels = {d["id"]: _label(d) for d in cfg.days}
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=2)
+    _cell(ws, 1, 1, f"{cfg.name} — scheduling notes", bg=NAVY, bold=True, color="FFFFFF", size=12)
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=2)
+    _cell(ws, 2, 1, "Left blank = no allowed teacher was free. Skipped = the batch runs on "
+          "another day of the week instead.", size=9, align="left", wrap=True)
+    ws.row_dimensions[2].height = 28
+    _cell(ws, 3, 1, "Day", bg=BLUE, bold=True, color="FFFFFF")
+    _cell(ws, 3, 2, "Note", bg=BLUE, bold=True, color="FFFFFF")
+    if not result.warnings:
+        _cell(ws, 4, 1, "—")
+        _cell(ws, 4, 2, "No notes: every class was filled.", align="left")
+    for row, w in enumerate(result.warnings, start=4):
+        day, _, rest = w.partition(" ")
+        _cell(ws, row, 1, labels.get(day, day), bold=True)
+        _cell(ws, row, 2, rest, align="left")
+    ws.column_dimensions["A"].width = 18
+    ws.column_dimensions["B"].width = 70
+
+
 def export_excel(result: Result, path: str) -> str:
     wb = Workbook()
     ws = wb.active
@@ -159,5 +181,6 @@ def export_excel(result: Result, path: str) -> str:
     _summary_sheet(ws, result)
     for day in result.cfg.days:
         _day_sheet(wb.create_sheet(title=_label(day)[:31]), result, day)
+    _notes_sheet(wb.create_sheet(title="Scheduling notes"), result)
     wb.save(path)
     return path

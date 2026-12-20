@@ -44,6 +44,9 @@
   .card table th { background:var(--blue); color:#fff; font-size:10px; }
   .card tr:nth-child(even) td { background:#f7f8fc; }
   td.room { background:#eef3fb; font-size:10px; line-height:1.25; }
+  .notes { max-width:900px; }
+  .notes p { padding:10px 14px; font-size:12px; }
+  .notes p.help { color:#555; }
   .warn { margin:10px 20px; padding:8px 12px; background:#fff3cd; border:1px solid #ffe08a; border-radius:6px; font-size:12px; }
 </style>
 </head>
@@ -55,7 +58,6 @@
   <button id="clear">Clear</button>
 </div>
 <div class="legend" id="legend"></div>
-<div id="warnings"></div>
 <div class="tabs" id="tabs"></div>
 <div id="views"></div>
 
@@ -71,11 +73,6 @@ $('legend').innerHTML = Object.keys(D.subjects).map((s) =>
   '<span><span class="sw" style="background:#' + D.subjects[s].color + '"></span>' + esc(s) + '</span>').join('')
   + '<span><span class="sw" style="background:#FFF8F0"></span>Blank (no valid teacher)</span>'
   + '<span><span class="sw" style="background:#eee"></span>No class</span>';
-
-if (D.warnings.length) {
-  $('warnings').innerHTML = '<div class="warn"><b>' + D.warnings.length + ' scheduling note(s):</b> '
-    + esc(D.warnings.slice(0, 8).join(' · ')) + (D.warnings.length > 8 ? ' …' : '') + '</div>';
-}
 
 const batches = D.groups.flatMap((g) => g.batches.map((b) => Object.assign({group: g}, b)));
 
@@ -175,6 +172,29 @@ $('tabs').appendChild(st);
 const sv = document.createElement('div');
 sv.className = 'view'; sv.id = 'v-summary'; sv.innerHTML = summary();
 $('views').appendChild(sv);
+
+// Scheduling notes live on their own tab, away from the timetable itself.
+function notes() {
+  if (!D.warnings.length) return '<div class="card notes"><h3>Scheduling notes</h3><p>No notes: every class was filled.</p></div>';
+  const byDay = {};
+  D.warnings.forEach((w) => { const k = w.split(' ')[0]; (byDay[k] = byDay[k] || []).push(w.slice(k.length + 1)); });
+  const label = (id) => { const d = D.days.find((x) => x.id === id); return d ? dayLabel(d) : id; };
+  let h = '<div class="card notes"><h3>Scheduling notes (' + D.warnings.length + ')</h3>'
+    + '<p class="help">"Left blank" means no allowed teacher was free for that class. '
+    + '"Skipped" means the batch has no class that day and runs on another day of the week instead.</p><table>'
+    + '<tr><th>Day</th><th>Note</th></tr>';
+  Object.keys(byDay).forEach((k) => byDay[k].forEach((w, i) => {
+    h += '<tr><td><b>' + (i ? '' : esc(label(k))) + '</b></td><td style="text-align:left">' + esc(w) + '</td></tr>';
+  }));
+  return h + '</table></div>';
+}
+const nt = document.createElement('div');
+nt.className = 'tab'; nt.textContent = 'Scheduling notes' + (D.warnings.length ? ' (' + D.warnings.length + ')' : '');
+nt.dataset.v = 'v-notes'; nt.onclick = () => show('v-notes');
+$('tabs').appendChild(nt);
+const nv = document.createElement('div');
+nv.className = 'view'; nv.id = 'v-notes'; nv.innerHTML = '<div style="padding-top:14px">' + notes() + '</div>';
+$('views').appendChild(nv);
 
 Object.keys(D.teachers).sort().forEach((c) => {
   const o = document.createElement('option'); o.value = c; o.textContent = c + ' (' + D.teachers[c] + ')';
