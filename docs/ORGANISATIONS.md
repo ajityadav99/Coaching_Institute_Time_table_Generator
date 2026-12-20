@@ -64,8 +64,10 @@ then upload `site/` as a Pages artifact.
 
 ## What it does not do yet
 
-- Per-teacher slot rules such as "only the 09:00 shift" or "morning only".
-- Room allocation to named rooms (it only limits how many are in use at once).
-- Holidays, exam weeks, substitutions and one-off changes.
+- Labs or room types (any room can host any batch that fits).
+- Weekly subject quotas (e.g. "at least 4 Physics classes a week") and merged batches.
+- Exam weeks, substitutions and one-off changes beyond closing a whole day.
+
+Per-teacher shifts, days off and class caps, named rooms with seat checks, batch days off and closed days are supported. Anything else can be written on the questionnaire's **Special needs** tab; it is listed in the build report so nothing is silently dropped.
 
 These are the natural next extensions; the config format leaves room to add them.

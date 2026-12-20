@@ -31,6 +31,8 @@ def validate(result: Result) -> list[str]:
             if not taught and all(v == SKIP for v in values):
                 continue
             group_days[bid] += 1
+            if d in batch.get("days_off", []):
+                errors.append(f"{d} {bid}: has classes on its day off")
             if len(values) != group["classes_per_day"]:
                 errors.append(f"{d} {bid}: wrong number of periods")
 
@@ -55,8 +57,18 @@ def validate(result: Result) -> list[str]:
             errors.append(f"{d} {p}: teacher {t} is in two batches at once {batches}")
 
     for (t, d), ps in teacher_day.items():
-        if len(ps) > cfg.max_classes:
-            errors.append(f"{d}: teacher {t} has {len(ps)} classes (max {cfg.max_classes})")
+        rule = cfg.teacher_rules.get(t)
+        cap = cfg.max_classes
+        if rule and rule["max_classes"] is not None:
+            cap = min(cap, rule["max_classes"])
+        if len(ps) > cap:
+            errors.append(f"{d}: teacher {t} has {len(ps)} classes (max {cap})")
+        if rule and d in rule["days_off"]:
+            errors.append(f"{d}: teacher {t} is scheduled on a day off")
+        if rule and rule["window"]:
+            for p in ps:
+                if not (rule["window"][0] <= cfg.period[p]["start"] and cfg.period[p]["end"] <= rule["window"][1]):
+                    errors.append(f"{d} {p}: teacher {t} is outside their working slot")
         span = max(cfg.period[p]["end"] for p in ps) - min(cfg.period[p]["start"] for p in ps)
         if span > cfg.max_hours * 60:
             errors.append(f"{d}: teacher {t} works {span / 60:.1f} h (max {cfg.max_hours})")

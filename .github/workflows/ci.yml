@@ -18,3 +18,4 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest
       - run: timetable-builder generate --config configs/example_small_school.json --out output
+      - run: timetable-builder from-questionnaire --input examples/SOM_Jan_2027_Questionnaire.xlsx --out output

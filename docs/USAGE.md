@@ -3,6 +3,8 @@
 ## Commands
 
 ```bash
+timetable-builder questionnaire       --out Timetable_Questionnaire.xlsx [--from-config cfg.json] [--force]
+timetable-builder from-questionnaire  --input Timetable_Questionnaire.xlsx --out output [--open]
 timetable-builder init          --out my_timetable.json [--force]
 timetable-builder check-config  --config my_timetable.json
 timetable-builder generate      --config my_timetable.json --out output
@@ -11,9 +13,11 @@ timetable-builder generate      --config my_timetable.json --out output
 
 | Command | What it does |
 |---|---|
+| `questionnaire` | Writes the questionnaire workbook, blank or pre-filled from a config |
+| `from-questionnaire` | Reads a filled questionnaire, writes the config it produced, and builds the timetable. `--open` opens the web page. This is what `Build_Timetable.bat` / `build_timetable.command` run |
 | `init` | Writes a small, editable starter config |
 | `check-config` | Validates the config only (unknown teachers, impossible period runs, duplicate ids) |
-| `generate` | Schedules, validates, and writes the chosen formats. Exit code is 0 on success, 1 if a hard rule is broken, 2 for a bad config |
+| `generate` | Schedules, validates, and writes the chosen formats. `--open` opens the web page. Exit code is 0 on success, 1 if a hard rule is broken, 2 for a bad config |
 
 ## Typical workflow
 
@@ -42,7 +46,7 @@ The HTML needs no server. Email it, put it on a shared drive, or host it with Gi
 
 ## Reading the scheduling notes
 
-`generate` prints notes such as:
+`generate` prints notes such as the ones below. The same notes are on the **Scheduling notes** tab of the web page and the **Scheduling notes** sheet of the spreadsheet, kept apart from the timetable itself.
 
 ```
 Mon RM06 P2: left blank, no valid teacher
@@ -53,7 +57,7 @@ Tue RM02: skipped, not enough free teachers
 | Note | Meaning | What to change |
 |---|---|---|
 | `left blank, no valid teacher` | Every teacher mapped to that batch is already busy, at their daily cap, or would exceed the working-hours limit in that period | Add a teacher to the batch, move the batch's `start`, or raise the cap if policy allows |
-| `skipped, no free room` | More batches need that period than `max_rooms` allows | Raise `max_rooms`, or move a batch to another start period |
+| `skipped, no free room` / `no free room with N+ seats` | Every room big enough for the batch is taken in its periods, or `max_rooms` is reached. The batch runs on another day instead | Add or free a big enough room, raise `max_rooms`, or move a batch's start period |
 | `skipped, not enough free teachers` | More than half the batch's periods could not be filled, so the day was dropped and retried the next day | Same as the first row; the shared teacher is usually the bottleneck |
 
 A skipped day is not counted towards the batch's weekly days, so the engine tries again on the next working day. If a batch ends the week below its target, one of the above is the reason.

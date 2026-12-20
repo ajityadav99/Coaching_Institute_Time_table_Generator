@@ -71,7 +71,17 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
             return False
         if (t, day, period) in busy:
             return False
-        if day_load[t][day] >= cfg.max_classes:
+        rule = cfg.teacher_rules.get(t)
+        cap = cfg.max_classes
+        if rule:
+            if day in rule["days_off"]:
+                return False
+            if rule["window"] and not (rule["window"][0] <= cfg.period[period]["start"]
+                                       and cfg.period[period]["end"] <= rule["window"][1]):
+                return False
+            if rule["max_classes"] is not None:
+                cap = min(cap, rule["max_classes"])
+        if day_load[t][day] >= cap:
             return False
         ps = day_periods[t][day] | {period}
         span = max(cfg.period[p]["end"] for p in ps) - min(cfg.period[p]["start"] for p in ps)
@@ -143,7 +153,7 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
         wanted = []
         for b in cfg.batches:
             need = cfg.group[b["group"]]["days_per_week"] - batch_days[b["id"]]
-            if need > 0:
+            if need > 0 and d not in b.get("days_off", []):
                 wanted.append((need >= days_left, b.get("room") is not None,
                                strength(b) or 0, rng.random(), b))
         wanted.sort(key=lambda x: x[:4], reverse=True)
@@ -181,7 +191,7 @@ def schedule(cfg: Config, seed: int | None = None) -> Result:
                 bid = batch["id"]
                 periods = cfg.batch_periods(bid)
 
-                if batch_days[bid] >= group["days_per_week"]:
+                if batch_days[bid] >= group["days_per_week"] or d in batch.get("days_off", []):
                     for p in periods:
                         put(d, p, bid, SKIP)
                     continue

@@ -98,6 +98,23 @@ class Config:
                     raise ConfigError(f"Batch {b['id']}: unknown teacher '{t}'")
         self._periods_cache = {b["id"]: self._run(b) for b in self.batches}
 
+        # optional per-teacher limits: days off, working window, own class cap
+        day_ids = {d["id"] for d in self.days}
+        self.teacher_rules = {}
+        for code, tr in raw.get("teacher_rules", {}).items():
+            if code not in self.teachers:
+                raise ConfigError(f"teacher_rules: unknown teacher '{code}'")
+            rule = {"days_off": set(tr.get("days_off", [])), "window": None,
+                    "max_classes": int(tr["max_classes"]) if tr.get("max_classes") else None}
+            if tr.get("window"):
+                a, b = tr["window"]
+                rule["window"] = (to_minutes(a), to_minutes(b))
+            self.teacher_rules[code] = rule
+        for b in self.batches:
+            for d in b.get("days_off", []):
+                if d not in day_ids:
+                    raise ConfigError(f"Batch {b['id']}: days_off has unknown day '{d}'")
+
         # optional named rooms with seat capacity
         self.rooms = []
         for r in raw.get("rooms", []):
